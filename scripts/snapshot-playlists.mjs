@@ -6,12 +6,26 @@ const CACHE = process.env.SNAPSHOT_CACHE || '';
 if (CACHE) await mkdir(CACHE, { recursive: true });
 
 const IDS = [
-  '1nswO3VrI4lpbViAIJWki9', '2Djd5E3rzmD4ucdleg3Kt0', '6O8wFpsgfGV6yBBur1tbOz',
-  '0XcqppLE0vOScqRJY5ElJw', '5Zq5qGBlazIpN5OdDuIjCo', '7HhPmyyrYSoeXv1FNLXW6k',
-  '0YXSaCQf45KtpAtMIkH3us', '5uFzeiPsDiltRtVOmwaBWu', '23YuPS9GCH0Naekwy5p8y3',
-  '0K73PVRpoDWaR96h7sE6Mh', '780BO4foiyFyU7ryViNSd6', '3NCv0NSKE7zavNbAs8fjxD',
-  '3MZi3XjNsgL5VSvCgIgcmN', '60dxZ2uTqxYEGDrpOxrjsW', '5iNq6K8ZEpqYWu6tPzjBns',
-  '3SeGBx830MuaXXtTukaT9s', '73NZd0wQ8fg820YetwSOYF',
+  // original set
+  '1nswO3VrI4lpbViAIJWki9', '2Djd5E3rzmD4ucdleg3Kt0', '0XcqppLE0vOScqRJY5ElJw',
+  '5Zq5qGBlazIpN5OdDuIjCo', '7HhPmyyrYSoeXv1FNLXW6k', '0YXSaCQf45KtpAtMIkH3us',
+  '5uFzeiPsDiltRtVOmwaBWu', '23YuPS9GCH0Naekwy5p8y3', '0K73PVRpoDWaR96h7sE6Mh',
+  '780BO4foiyFyU7ryViNSd6', '3NCv0NSKE7zavNbAs8fjxD', '3MZi3XjNsgL5VSvCgIgcmN',
+  '60dxZ2uTqxYEGDrpOxrjsW', '5iNq6K8ZEpqYWu6tPzjBns', '3SeGBx830MuaXXtTukaT9s',
+  '73NZd0wQ8fg820YetwSOYF',
+  // added Dec 2026, from r/weirdspotifyplaylists
+  '255Nq8ziXujQMcPPAgTWVn', // Things That Ants Probably Think About
+  '3z70pzG5RM8DZmoKR6sgeQ', // The rainbow except Christ Martin keeps messing it up
+  '07fv8qmmVjlotYEnR2dVcz', // talking to your boss at the troubled coffee shop
+  '3RhYQX9leaHwZYmaZ9GvsZ', // Count-up
+  '2nGwcQPFanmAZdNDUX3SNG', // BAD life advice
+  '3lNJtmVF2nuE5TS1ffXlts', // Aa to Zz
+  '0s0OJzSu9k40UMNEnJ3bEi', // House Music
+  '2WplCQQ8vocOZVQnGEN1wL', // Possible Reasons Why You Can't See The Food
+  '2DGab6sGP5TVdgp4tHv3Op', // The entire bee movie script
+  '0NgJcTBqDUoIEyGaVRD6K4', // hEy wAiT tHaTs tHe ALbuM nAmE!!1!!
+  '0KHMHACboVTnFnQbVtH2lc', // Independent Nations
+  '2zsSGcNxPCrC1Xx4faUYOo', // songs with pokemon types in their titles
 ];
 const get = async (url, json) => {
   for (let attempt = 0; ; attempt += 1) {
