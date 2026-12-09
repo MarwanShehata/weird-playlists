@@ -3,6 +3,7 @@ name: Vite GitHub Pages Deploy
 on:
   push:
     branches:
+      - master
       - main
 
 permissions:
