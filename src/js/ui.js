@@ -30,10 +30,47 @@ const icon = (d) => {
   return svg;
 };
 
-const art = (src, cls, alt = '') =>
-  (src
-    ? el('img', { class: cls, src, alt, loading: 'lazy', width: 56, height: 56 })
-    : el('div', { class: `${cls} art-missing`, 'aria-hidden': 'true' }, '♪'));
+const GLYPH = '♪';
+const RETRY_MS = 600;
+
+// The placeholder keeps the class of the image it stands in for, so it takes the
+// same box from CSS and nothing around it moves when an image gives up.
+const artMissing = (cls, alt = '') =>
+  el(
+    'div',
+    alt
+      ? { class: `${cls} art-missing`, role: 'img', 'aria-label': alt }
+      : { class: `${cls} art-missing`, 'aria-hidden': 'true' },
+    GLYPH,
+  );
+
+// Covers and artwork come from Spotify's CDN, which drops single images now and
+// then. Ask for the same URL once more, then settle on the placeholder rather
+// than leaving the browser's broken-image icon in the layout.
+const art = (src, cls, alt = '') => {
+  if (!src) return artMissing(cls, alt);
+  const img = el('img', { class: cls, src, alt, loading: 'lazy', width: 56, height: 56 });
+  let retried = false;
+  let armed = true;
+  img.addEventListener('error', () => {
+    if (!armed) return;
+    if (!retried) {
+      retried = true;
+      // Clearing the source first makes the second request go to the network
+      // again instead of replaying the failure the browser already cached.
+      armed = false;
+      img.removeAttribute('src');
+      window.setTimeout(() => {
+        armed = true;
+        img.setAttribute('src', src);
+      }, RETRY_MS);
+      return;
+    }
+    armed = false;
+    img.replaceWith(artMissing(cls, alt));
+  });
+  return img;
+};
 
 export function createApp(tabsEl, panelEl, shuffleBtn) {
   const audio = new Audio();
