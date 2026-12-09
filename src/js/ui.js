@@ -1,175 +1,203 @@
-/* eslint-disable */
-/* eslint max-classes-per-file: "off" */
-/* eslint-disable-next-line */
-import { handleData } from './api';
-
-const init = async () => {
-  const data = await handleData();
-  const { tracksInfo, playlistInfo } = data;
-  console.log(tracksInfo);
-  console.log(playlistInfo);
-
-  // 1- Create the card HTMLElement's with their corresponding
-  //  classes and id's inside a function that takes the songs array as a parameter
-  // 2- populate the songs list inside the #track-list element
-  // 3-
-
-  // ```html
-  // <!-- a single song card 👇 -->
-  // <li>
-  //   <div class="song-card active" data-index="0">
-  //     <div class="song-thumb"></div>
-  //     <div class="body">
-  //       <h3 class="title"><a class="song-link" href="" rel="noopener noreferrer">Click Pow Get Down</a></h3>
-  //       <p class="author"><a href="" class="author-link" rel="noopener noreferrer">Raftaar x Fortnite</a></p>
-  //     </div>
-  //     <div class="option">
-  //       <i class="fas fa-ellipsis-h"></i>
-  //     </div>
-  //   </div>
-  // </li>
-  // <!-- a single song card 👆 -->
-  // ```
-  // 👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇👇
-
-  function createSongCard(song) {
-    const li = document.createElement('li');
-    const songCardDiv = document.createElement('div');
-    songCardDiv.className = 'song-card active';
-    songCardDiv.setAttribute('data-index', song.trackNumber - 1);
-
-    const songThumbDiv = document.createElement('div');
-    songThumbDiv.className = 'song-thumb';
-    const songThumbnail = document.createElement('img');
-    songThumbnail.src = song.previewThumbnailLink;
-    songThumbnail.alt = `Thumbnail for ${song.trackName}`;
-    songThumbDiv.appendChild(songThumbnail);
-
-    const bodyDiv = document.createElement('div');
-    bodyDiv.className = 'body';
-
-    const title = document.createElement('h3');
-    title.className = 'title';
-    const songLink = document.createElement('a');
-    songLink.className = 'song-link';
-    songLink.href = song.trackSpotifyLink;
-    songLink.textContent = song.trackName;
-    songLink.rel = 'noopener noreferrer';
-    title.appendChild(songLink);
-    bodyDiv.appendChild(title);
-
-    const author = document.createElement('p');
-    author.className = 'author';
-    const authorLink = document.createElement('a');
-    authorLink.className = 'author-link';
-    authorLink.href = song.artistUrl;
-    authorLink.textContent = song.artistName;
-    authorLink.rel = 'noopener noreferrer';
-    author.appendChild(authorLink);
-    bodyDiv.appendChild(author);
-
-    const optionDiv = document.createElement('div');
-    optionDiv.className = 'option';
-    const ellipsisIcon = document.createElement('i');
-    ellipsisIcon.className = 'fas fa-ellipsis-h';
-    optionDiv.appendChild(ellipsisIcon);
-
-    songCardDiv.appendChild(songThumbDiv);
-    songCardDiv.appendChild(bodyDiv);
-    songCardDiv.appendChild(optionDiv);
-    li.appendChild(songCardDiv);
-
-    return li;
-  }
-
-  // ```html
-  // <div class="playlist-details">
-  //   <div class="playlist-thumbnail_wrapper">
-  //     <img
-  //       src="./assets/img/106-100x100.jpg"
-  //       alt="Playlist Preview"
-  //       id="playlist-thumbnail"
-  //     />
-  //   </div>
-  //   <div class="playlist-details_namedescription">
-  //     <span class="playlist-type" >Playlist</span>
-  //     <h3 class="playlist-title"><a href="" class="playlist-link" rel="noopener noreferrer">Playlist Title</a></h3>
-  //     <p class="playlist-description">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Quas, tempo</p>
-  //   </div>
-  // </div>
-  // ```
-  // playlist details card 👇👇👇👇👇👇👇👇👇👇👇👇👇👇
-
-  function createPlaylistCard(playlist) {
-    const playlistCard = document.createElement('div');
-    playlistCard.className = 'playlist-details';
-
-    const thumbnailWrapper = document.createElement('div');
-    thumbnailWrapper.className = 'playlist-thumbnail_wrapper';
-    const thumbnail = document.createElement('img');
-    thumbnail.src = playlist.previewThumbnailLink;
-    thumbnail.alt = `Thumbnail for ${playlist.playlistID}`;
-    thumbnail.id = 'playlist-thumbnail';
-    thumbnailWrapper.appendChild(thumbnail);
-    playlistCard.appendChild(thumbnailWrapper);
-
-    const detailsWrapper = document.createElement('div');
-    detailsWrapper.className = 'playlist-details_namedescription';
-    const playlistType = document.createElement('span');
-    playlistType.className = 'playlist-type';
-    playlistType.textContent = 'Playlist';
-    detailsWrapper.appendChild(playlistType);
-
-    const playlistTitle = document.createElement('h3');
-    playlistTitle.className = 'playlist-title';
-    const playlistLink = document.createElement('a');
-    playlistLink.href = playlist.playlistSpotifyLink;
-    playlistLink.className = 'playlist-link';
-    playlistLink.rel = 'noopener noreferrer';
-    playlistLink.textContent = playlist.playlistName;
-    playlistTitle.appendChild(playlistLink);
-    detailsWrapper.appendChild(playlistTitle);
-
-    const playlistDescription = document.createElement('p');
-    playlistDescription.className = 'playlist-description';
-    playlistDescription.textContent = playlist.playlistDescription;
-    detailsWrapper.appendChild(playlistDescription);
-
-    playlistCard.appendChild(detailsWrapper);
-
-    return playlistCard;
-  }
-
-  function populateSongList(playlistIndex) {
-    const trackList = document.querySelector(
-      `[data-playlist-index="${playlistIndex}"]`,
-    );
-    trackList.innerHTML = '';
-
-    tracksInfo[playlistIndex].tracks.forEach((song) => {
-      const songCard = createSongCard(song);
-      trackList.appendChild(songCard);
-    });
-  }
-
-  function populatePlaylistDetails(playlistIndex) {
-    const trackList = document.querySelector(
-      `[data-playlist-index="${playlistIndex}"]`,
-    );
-    const playlistCard = createPlaylistCard(
-      playlistInfo[playlistIndex].playlistData[0],
-    );
-    trackList.insertAdjacentElement('afterend', playlistCard);
-  }
-  for (let i = 0; i < tracksInfo.length; i++) {
-    populateSongList(i); 
-    populatePlaylistDetails(i);
-  }
-  for (let i = 0; i < playlistInfo.length; i++) {
-    const indicator = document.querySelector(`#indicator-${i + 1}`);
-    if (indicator) {
-      indicator.style.backgroundImage = `url(${playlistInfo[i].playlistData[0].previewThumbnailLink})`;
-    }
-  }
+const el = (tag, props = {}, ...kids) => {
+  const node = document.createElement(tag);
+  Object.entries(props).forEach(([k, v]) => {
+    if (v === undefined || v === null || v === false) return;
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? '' : v);
+  });
+  kids.flat().forEach((c) => {
+    if (c !== null && c !== undefined) node.append(c);
+  });
+  return node;
 };
-init();
+
+const fmt = (ms) => {
+  const s = Math.round(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+const PLAY = 'M8 5v14l11-7z';
+const PAUSE = 'M6 5h4v14H6zM14 5h4v14h-4z';
+const icon = (d) => {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', d);
+  svg.append(path);
+  return svg;
+};
+
+const art = (src, cls, alt = '') =>
+  (src
+    ? el('img', { class: cls, src, alt, loading: 'lazy', width: 56, height: 56 })
+    : el('div', { class: `${cls} art-missing`, 'aria-hidden': 'true' }, '♪'));
+
+export function createApp(tabsEl, panelEl) {
+  const audio = new Audio();
+  audio.preload = 'none';
+  let playingBtn = null;
+  let slots = [];
+  let current = 0;
+
+  const resetPlaying = () => {
+    if (playingBtn) {
+      playingBtn.replaceChildren(icon(PLAY));
+      playingBtn.setAttribute('aria-label', playingBtn.dataset.label);
+      playingBtn.closest('li')?.classList.remove('is-playing');
+    }
+    playingBtn = null;
+  };
+  audio.addEventListener('ended', resetPlaying);
+  audio.addEventListener('error', () => {
+    const li = playingBtn?.closest('li');
+    resetPlaying();
+    li?.querySelector('.track-note')?.replaceChildren('Preview failed to load');
+  });
+
+  const toggle = (btn, url) => {
+    if (playingBtn === btn) {
+      audio.pause();
+      resetPlaying();
+      return;
+    }
+    audio.pause();
+    resetPlaying();
+    audio.src = url;
+    audio.play().then(() => {
+      playingBtn = btn;
+      btn.replaceChildren(icon(PAUSE));
+      btn.setAttribute('aria-label', `Pause ${btn.dataset.label.replace('Play ', '')}`);
+      btn.closest('li').classList.add('is-playing');
+    }).catch(() => {
+      btn.closest('li').querySelector('.track-note').replaceChildren('Preview failed to load');
+    });
+  };
+
+  const trackRow = (t, i, fallbackArt) => {
+    const hasPreview = Boolean(t.previewUrl);
+    const label = `Play ${t.title}`;
+    const btn = hasPreview
+      ? el('button', { class: 'play', type: 'button', 'aria-label': label, 'data-label': label }, icon(PLAY))
+      : null;
+    if (btn) btn.addEventListener('click', () => toggle(btn, t.previewUrl));
+    return el(
+      'li',
+      { class: 'track' },
+      el('span', { class: 'track-num' }, String(i + 1)),
+      art(t.image || fallbackArt, 'track-art'),
+      el(
+        'div',
+        { class: 'track-info' },
+        el('a', { class: 'track-title', href: t.url, target: '_blank', rel: 'noopener noreferrer' }, t.title),
+        el('span', { class: 'track-artist' }, t.artist || 'Unknown artist'),
+        hasPreview ? null : el('span', { class: 'track-note' }, 'No preview available. Open in Spotify to listen.'),
+      ),
+      t.durationMs ? el('span', { class: 'track-time' }, fmt(t.durationMs)) : null,
+      btn || el('a', { class: 'open', href: t.url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `Open ${t.title} in Spotify` }, '↗'),
+    );
+  };
+
+  const renderPlaylist = (p) => {
+    const shown = p.tracks;
+    const more = (p.total || shown.length) - shown.length;
+    return el(
+      'article',
+      { class: 'playlist' },
+      el(
+        'section',
+        { class: 'hero' },
+        art(p.cover, 'cover', `Cover of ${p.name}`),
+        el(
+          'div',
+          { class: 'hero-text' },
+          el('p', { class: 'eyebrow' }, 'Playlist'),
+          el('h2', {}, p.name),
+          p.description ? el('p', { class: 'desc' }, p.description) : null,
+          el(
+            'p',
+            { class: 'meta' },
+            p.owner ? el('span', {}, 'by ', el('a', { href: p.owner.url, target: '_blank', rel: 'noopener noreferrer' }, p.owner.name)) : null,
+            p.owner ? ' · ' : null,
+            `${p.total || shown.length} tracks`,
+          ),
+          el('a', { class: 'cta', href: p.url, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Spotify'),
+        ),
+      ),
+      el('ol', { class: 'tracks' }, shown.map((t, i) => trackRow(t, i, p.cover))),
+      more > 0
+        ? el('p', { class: 'more' }, `${more} more on Spotify. `, el('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer' }, 'See the full playlist'))
+        : null,
+    );
+  };
+
+  const renderError = (slot) =>
+    el(
+      'div',
+      { class: 'error', role: 'alert' },
+      el('h2', {}, 'This playlist could not be shown'),
+      el('p', {}, slot.error),
+      slot.id
+        ? el('a', { class: 'cta', href: `https://open.spotify.com/playlist/${slot.id}`, target: '_blank', rel: 'noopener noreferrer' }, 'Open it on Spotify')
+        : null,
+    );
+
+  const select = (i, focus = false) => {
+    audio.pause();
+    resetPlaying();
+    current = (i + slots.length) % slots.length;
+    [...tabsEl.children].forEach((b, k) => {
+      b.setAttribute('aria-selected', String(k === current));
+      b.tabIndex = k === current ? 0 : -1;
+    });
+    if (focus) tabsEl.children[current].focus();
+    const s = slots[current];
+    panelEl.setAttribute('role', 'tabpanel');
+    panelEl.setAttribute('aria-labelledby', `tab-${current}`);
+    panelEl.replaceChildren(s.ok ? renderPlaylist(s.playlist) : renderError(s));
+    panelEl.scrollTop = 0;
+    window.scrollTo({ top: 0 });
+  };
+
+  const show = (list) => {
+    slots = list;
+    tabsEl.replaceChildren(
+      ...slots.map((s, i) => {
+        const name = s.ok ? s.playlist.name : s.name || 'Unavailable';
+        return el(
+          'button',
+          { class: `tab${s.ok ? '' : ' tab-bad'}`, role: 'tab', id: `tab-${i}`, type: 'button', onclick: () => select(i) },
+          s.ok ? art(s.playlist.cover, 'tab-art') : el('span', { class: 'tab-art art-missing' }, '!'),
+          el('span', { class: 'tab-name' }, name),
+        );
+      }),
+    );
+    tabsEl.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') select(current + 1, true);
+      if (e.key === 'ArrowLeft') select(current - 1, true);
+    });
+    let x0 = null;
+    panelEl.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    panelEl.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 70) select(current + (dx < 0 ? 1 : -1));
+    });
+    select(Math.min(Math.max(parseInt(window.location.hash.slice(1), 10) || 0, 0), slots.length - 1));
+  };
+
+  const fatal = (err) => {
+    tabsEl.replaceChildren();
+    panelEl.replaceChildren(
+      el('div', { class: 'error', role: 'alert' },
+        el('h2', {}, 'Playlists could not be loaded'),
+        el('p', {}, err.message || String(err)),
+        el('button', { class: 'cta', type: 'button', onclick: () => window.location.reload() }, 'Try again')),
+    );
+  };
+
+  return { show, fatal };
+}
