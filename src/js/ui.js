@@ -35,7 +35,7 @@ const art = (src, cls, alt = '') =>
     ? el('img', { class: cls, src, alt, loading: 'lazy', width: 56, height: 56 })
     : el('div', { class: `${cls} art-missing`, 'aria-hidden': 'true' }, '♪'));
 
-export function createApp(tabsEl, panelEl) {
+export function createApp(tabsEl, panelEl, shuffleBtn) {
   const audio = new Audio();
   audio.preload = 'none';
   let playingBtn = null;
@@ -50,6 +50,15 @@ export function createApp(tabsEl, panelEl) {
     }
     playingBtn = null;
   };
+  const syncShuffle = () => {
+    if (!shuffleBtn) return;
+    const busy = !audio.paused;
+    shuffleBtn.disabled = busy;
+    shuffleBtn.title = busy ? 'Pause the preview to shuffle' : 'Pick three new playlists';
+  };
+  audio.addEventListener('play', syncShuffle);
+  audio.addEventListener('pause', syncShuffle);
+  audio.addEventListener('ended', syncShuffle);
   audio.addEventListener('ended', resetPlaying);
   audio.addEventListener('error', () => {
     const li = playingBtn?.closest('li');
@@ -161,8 +170,11 @@ export function createApp(tabsEl, panelEl) {
     window.scrollTo({ top: 0 });
   };
 
-  const show = (list) => {
+  const show = (list, hash = '') => {
     slots = list;
+    audio.pause();
+    resetPlaying();
+    syncShuffle();
     tabsEl.replaceChildren(
       ...slots.map((s, i) => {
         const name = s.ok ? s.playlist.name : s.name || 'Unavailable';
@@ -174,19 +186,19 @@ export function createApp(tabsEl, panelEl) {
         );
       }),
     );
-    tabsEl.addEventListener('keydown', (e) => {
+    tabsEl.onkeydown = (e) => {
       if (e.key === 'ArrowRight') select(current + 1, true);
       if (e.key === 'ArrowLeft') select(current - 1, true);
-    });
+    };
     let x0 = null;
-    panelEl.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-    panelEl.addEventListener('touchend', (e) => {
+    panelEl.ontouchstart = (e) => { x0 = e.touches[0].clientX; };
+    panelEl.ontouchend = (e) => {
       if (x0 === null) return;
       const dx = e.changedTouches[0].clientX - x0;
       x0 = null;
       if (Math.abs(dx) > 70) select(current + (dx < 0 ? 1 : -1));
-    });
-    select(Math.min(Math.max(parseInt(window.location.hash.slice(1), 10) || 0, 0), slots.length - 1));
+    };
+    select(Math.min(Math.max(parseInt(hash.slice(1), 10) || 0, 0), slots.length - 1));
   };
 
   const fatal = (err) => {
@@ -199,5 +211,7 @@ export function createApp(tabsEl, panelEl) {
     );
   };
 
-  return { show, fatal };
+  const onShuffle = (fn) => { if (shuffleBtn) shuffleBtn.onclick = fn; };
+
+  return { show, fatal, onShuffle };
 }
