@@ -9,8 +9,14 @@
   </head>
   <body>
     <header class="top">
-      <h1>Weird Playlists</h1>
-      <p>Three odd playlists, picked at random. Reload for new ones.</p>
+      <div>
+        <h1>Weird Playlists</h1>
+        <p>Three odd playlists, picked at random.</p>
+      </div>
+      <button id="shuffle" class="shuffle" type="button" disabled title="Pick three new playlists">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5h-2V6.4l-4.6 4.6-1.4-1.4L17.6 5H16V3zM3 6h4.2c1.3 0 2.5.6 3.3 1.6l5.9 7.2c.4.5 1 .8 1.6.8H19v-1.6h2V20h-5v-2h1.6c-.9 0-1.8-.4-2.4-1.1l-5.9-7.2c-.2-.3-.6-.5-1-.5H3V6zm0 10h4.2c.9 0 1.7-.4 2.3-1l1.1 1.3c-1 1.1-2.4 1.7-3.4 1.7H3v-2z"/></svg>
+        Shuffle
+      </button>
     </header>
     <nav id="tabs" class="tabs" role="tablist" aria-label="Playlists"></nav>
     <main id="panel" class="panel" aria-live="polite">
