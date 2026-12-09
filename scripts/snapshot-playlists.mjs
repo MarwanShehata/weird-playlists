@@ -60,8 +60,11 @@ async function one(id) {
   // When a playlist has no description, og:description is "Playlist · Owner · N items · N saves".
   const meta = desc ? decode(desc[1]) : '';
   const generic = meta.match(/^Playlist · (.+?) · [\d.,K]+ (items|songs)/);
-  const owner = creator
-    ? { name: generic ? generic[1] : creator[1], url: `https://open.spotify.com/user/${creator[1]}` }
+  // The generic line only appears when the playlist has no description, so fall back to the
+  // embed's owner name before showing a raw Spotify user id.
+  const ownerName = generic ? generic[1] : e.subtitle || (creator ? creator[1] : null);
+  const owner = ownerName
+    ? { name: ownerName, url: creator ? `https://open.spotify.com/user/${creator[1]}` : null }
     : null;
   const tracks = await pool(e.trackList.slice(0, 30), 3, async (t) => {
     const tid = t.uri.split(':').pop();
