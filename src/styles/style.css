@@ -41,6 +41,8 @@ a { color: inherit; }
 .tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }
 .tab-bad .tab-name { color: #ff8a80; }
 .art-missing { display: grid; place-items: center; background: #2a2a36; color: var(--muted); }
+.cover.art-missing { font-size: 3rem; }
+.tab-art.art-missing, .track-art.art-missing { font-size: 1rem; }
 .panel { padding-block: 12px 48px; }
 .status { color: var(--muted); }
 .hero { display: flex; gap: 24px; align-items: flex-end; padding: 16px 0 24px; }
